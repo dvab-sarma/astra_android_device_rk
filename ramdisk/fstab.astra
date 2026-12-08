@@ -1,0 +1,26 @@
+# Android fstab file.
+# The filesystem that contains the filesystem checker binary (typically /system) cannot
+# specify MF_CHECK, and must come before any filesystems that do specify MF_CHECK
+
+#<src>                                     <mnt_point>  <type>  <mnt_flags and options>                             <fs_mgr_flags>
+# Switched from xenblk (blkback/blkfront: /dev/block/xvdb-xvde) to the new
+# vdisk= virtio-blk device type (avm.cfg, tools/libs/light/libxl_vdisk.c) -
+# QEMU maps AVM's guest RAM once via the ioreq-server mechanism instead of a
+# Xen grant-table map/unmap + IPI-broadcast hypercall on every I/O request.
+# Same 4 real host NVMe partitions, same order (nvme0n1p4-p7), just a
+# different transport and device naming (/dev/block/vda-vdd instead of
+# xvdb-xvde). UUID= (ext4 filesystem UUID) was tried first for extra
+# robustness against reordering, but confirmed on real hardware to fail for
+# every partition ("Can't lookup blockdev") - this AAOS build's ueventd does
+# not create /dev/block/by-uuid/* symlinks (that's a desktop udev/blkid
+# convention, not something AOSP's ueventd implements; only by-name/
+# by-partuuid from a real GPT are supported, and these vdisk= devices have
+# no GPT of their own in the guest). Raw device names are the confirmed-
+# working, deterministic option - order matches avm.cfg's vdisk= array
+# order, verified via dmesg partition sizes: vda=3.00GiB(p4),
+# vdb=384MiB(p5), vdc=16.0MiB(p6), vdd=8.22GiB(p7).
+/dev/block/vda                             /system      ext4    ro,barrier=1,nodelalloc                             wait,first_stage_mount
+/dev/block/vdb                             /vendor      ext4    ro,barrier=1,nodelalloc                             wait,check,first_stage_mount
+/dev/block/vdc                             /metadata    ext4    nodev,noatime,nosuid                                wait,check,formattable,first_stage_mount
+/dev/block/vdd                             /data        ext4    nodev,noatime,nosuid,errors=panic                   wait,check,formattable,quota,first_stage_mount
+/devices/platform/*.usb/usb*               auto         auto    defaults                                            voldmanaged=usb:auto

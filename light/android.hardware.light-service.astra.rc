@@ -1,0 +1,11 @@
+on early-boot
+    chown system system /sys/class/backlight/11-0045/brightness
+    chown system system /sys/class/backlight/11-0045/max_brightness
+    chmod 660 /sys/class/backlight/11-0045/brightness
+    chmod 440 /sys/class/backlight/11-0045/max_brightness
+
+service vendor.light-astra /apex/com.android.hardware.light.astra/bin/hw/android.hardware.light-service.astra
+    class hal
+    user system
+    group system
+    shutdown critical

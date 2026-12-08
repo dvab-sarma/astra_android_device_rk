@@ -1,0 +1,14 @@
+import /vendor/etc/init/hw/init.astra.usb.rc
+
+on init
+    symlink /sdcard /storage/sdcard0
+
+
+on fs
+    mount_all /vendor/etc/fstab.astra --early
+
+on late-fs
+    mount_all /vendor/etc/fstab.astra --late
+
+    
+
